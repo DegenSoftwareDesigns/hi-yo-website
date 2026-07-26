@@ -1,0 +1,21 @@
+## Web publica de Hiyo (memecoin). Sin autenticacion, sin red interna
+## (sitio estatico, no tiene backend/DB propios).
+
+services:
+  hiyo-website:
+    build: .
+    container_name: hiyo-website
+    restart: unless-stopped
+    networks:
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.hiyo-website.rule=Host(`hi-yo-silver.com`) || Host(`www.hi-yo-silver.com`)
+      - traefik.http.routers.hiyo-website.entrypoints=websecure
+      - traefik.http.routers.hiyo-website.tls.certresolver=cloudflare
+      - traefik.http.services.hiyo-website.loadbalancer.server.port=80
+      - traefik.http.routers.hiyo-website.middlewares=secure-headers@file
+
+networks:
+  proxy:
+    external: true
